@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { StoreProvider, useStore, type Route, type Tab } from './proto/store'
+import { FACILITATOR_MODE, StoreProvider, useStore, type Route, type Tab } from './proto/store'
 import Onboarding from './proto/Onboarding'
 import { ReflectionView, SavedScreen, SignInScreen, TapScreen } from './proto/keychain'
 import { BuddyChat } from './proto/chat'
@@ -144,10 +144,14 @@ function Device() {
   const { surface, toastMsg } = useStore()
   return (
     <div className="flex h-[100dvh] flex-col bg-neutral-200 sm:flex-row sm:items-center sm:justify-center sm:gap-8 sm:p-6">
-      <MobileFacilitatorBar />
-      <div className="hidden h-[min(844px,calc(100dvh-3rem))] w-80 shrink-0 overflow-hidden rounded-3xl sm:block">
-        <FacilitatorPanel />
-      </div>
+      {FACILITATOR_MODE && (
+        <>
+          <MobileFacilitatorBar />
+          <div className="hidden h-[min(844px,calc(100dvh-3rem))] w-80 shrink-0 overflow-hidden rounded-3xl sm:block">
+            <FacilitatorPanel />
+          </div>
+        </>
+      )}
       <div
         data-device
         className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-athena text-ink sm:h-[844px] sm:max-h-[calc(100dvh-3rem)] sm:w-[390px] sm:flex-none sm:rounded-[44px] sm:border-[10px] sm:border-ink sm:shadow-2xl"
