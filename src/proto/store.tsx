@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
 import { AUTO_REPLIES, NEW_USER, PROFILE_AVATARS, RETURNING_USER, uid, type Data, type Gesture, type ProfileAvatarId } from './data'
 
+/** Usability-test tooling (entry selector + facilitator panel) only appears at ?facilitator */
+export const FACILITATOR_MODE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('facilitator')
+
 const AVATAR_STORAGE_KEY = 'luna:selectedProfileAvatarId'
 const readStoredAvatar = (): ProfileAvatarId => {
   try {
@@ -72,7 +75,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState<Scenario>('returning')
   const [d, setD] = useState<Data>(RETURNING_USER)
   const [selectedProfileAvatarId, setSelectedProfileAvatarIdState] = useState<ProfileAvatarId>(readStoredAvatar)
-  const [surface, setSurface] = useState<Surface>('selector')
+  const [surface, setSurface] = useState<Surface>(FACILITATOR_MODE ? 'selector' : 'app')
   const [onboardingDest, setDest] = useState<'app' | 'tap'>('app')
   const [afterSignIn, setAfterSignIn] = useState<'app' | 'keychain'>('app')
   const [tab, setTabState] = useState<Tab>('home')
@@ -114,6 +117,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const go = useCallback((s: Surface) => {
+    // Without ?facilitator there is no entry selector, so "back to entry" means the app.
+    if (s === 'selector' && !FACILITATOR_MODE) s = 'app'
     setSurface(s)
     setStack([])
     if (s === 'app') setTabState('home')
