@@ -619,25 +619,54 @@ export function BuddySays({ name, message, size = 150, compact }: { name: string
 
 /* ---------------- Close friend letter ---------------- */
 /** Envelope + note card from the "Close Friends Letters" component. The card grows with the message. */
-export function Letter({ message, from, flower = 'purple' }: { message: string; from: string; flower?: FlowerColor }) {
-  // Envelope pieces are the design's paper-texture PNGs, placed in a 280×295 box anchored to the bottom.
-  const piece = (src: string, w: number, h: number, left: number, top: number, rotate = 0) => (
-    <img src={asset(src)} alt="" className="absolute max-w-none" style={{ width: w, height: h, left, top, transform: rotate ? `rotate(${rotate}deg)` : undefined }} />
-  )
+export function Letter({ message, from, flower = 'purple', flowerSlot }: { message: string; from: string; flower?: FlowerColor; flowerSlot?: ReactNode }) {
   return (
-    <div className="relative mx-auto w-[280px] max-w-full pb-[114px]">
-      <div className="pointer-events-none absolute bottom-0 left-0 h-[295px] w-[280px]" aria-hidden>
-        {piece('85a82.png', 208, 160, 36, 44)}
+    <div className="relative mx-auto w-[295px] max-w-full pb-[108px]">
+      {/* Back envelope flap */}
+      <div className="pointer-events-none absolute bottom-0 left-1/2 h-[280px] w-[295px] -translate-x-1/2" aria-hidden>
+        <div className="absolute inset-[14.64%_12.54%_30.36%_12.2%]">
+          <div className="absolute inset-[0.56%_1.36%]">
+            <img alt="" className="block size-full max-w-none" src="/assets/e5a4d.png" />
+          </div>
+        </div>
       </div>
-      <div className="relative z-10 mx-auto flex min-h-[181px] w-[68%] flex-col items-center rounded-card border-[0.5px] border-line bg-athena px-5 pt-4 pb-5 text-center">
-        <FlowerSprig color={flower} size={62} />
+
+      {/* Note card */}
+      <div className="relative z-10 mx-auto flex min-h-[172px] w-[62.71%] flex-col items-center rounded-card border-[0.5px] border-line bg-athena px-4 pt-4 pb-6 text-center">
+        {flowerSlot ?? (
+          <span className="grid size-[62px] place-items-center">
+            <FlowerSprig color={flower} size={62} className="-rotate-90" />
+          </span>
+        )}
         <p className="t-message mt-3">{message}</p>
         <p className="mt-2 font-serif text-[11px]">~ {from.toLowerCase()}</p>
       </div>
-      <div className="pointer-events-none absolute bottom-0 left-0 z-20 h-[295px] w-[280px]" aria-hidden>
-        {piece('771d8.png', 136, 115.4, 149, 115.3, -90)}
-        {piece('d6166.png', 135.8, 113.3, -5, 116.4, 90)}
-        {piece('335cb.png', 215.6, 87.5, 32, 172)}
+
+      {/* Front envelope flaps */}
+      <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 h-[280px] w-[295px] -translate-x-1/2" aria-hidden>
+        <div className="absolute inset-[35.71%_0_5.71%_46.1%] flex items-center justify-center" style={{ containerType: 'size' }}>
+          <div className="h-[100cqw] w-[100cqh] flex-none -rotate-90">
+            <div className="relative size-full">
+              <div className="absolute top-[2.4%] right-[8.55%] bottom-1/4 left-[8.55%]">
+                <img alt="" className="block size-full max-w-none" src="/assets/48293.png" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute inset-[35.71%_47.12%_5.71%_0] flex items-center justify-center" style={{ containerType: 'size' }}>
+          <div className="h-[100cqw] w-[100cqh] flex-none -scale-x-100 rotate-90">
+            <div className="relative size-full">
+              <div className="absolute top-[2.38%] right-[8.59%] bottom-1/4 left-[8.59%]">
+                <img alt="" className="block size-full max-w-none" src="/assets/dae25.png" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute inset-[57.86%_4.75%_0_4.75%]">
+          <div className="absolute top-[0.88%] right-[9.62%] bottom-1/4 left-[9.62%]">
+            <img alt="" className="block size-full max-w-none" src="/assets/377b0.png" />
+          </div>
+        </div>
       </div>
     </div>
   )
