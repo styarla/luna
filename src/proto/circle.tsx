@@ -627,21 +627,22 @@ export function GestureScreen({ params }: P) {
           </div>
         </div>
       </div>
-      {g.kind === 'flower' ? (
-        <div className="mt-5 flex flex-col items-center rounded-card bg-rose-50 px-6 py-8 text-center">
-          <div className="flower-reveal">
-            <Flower size={150} variant={g.flower} />
-          </div>
-          <div className="mt-1 text-[12px] font-bold tracking-wider text-slate uppercase">{g.flower}</div>
-          {g.text && <p className="t-message mt-4 text-[16px]">“{g.text}”</p>}
-          <p className="mt-3 text-[12px] font-bold tracking-wider text-slate uppercase">From {first(g.fromName)}</p>
+      <div className="mt-6">
+        <div className="mb-3 text-center text-[12px] font-bold tracking-wider text-slate uppercase">
+          {g.kind === 'flower' ? (g.flower ?? 'Flowers for you') : g.kind === 'note' ? 'Personal note' : 'Comforting message'}
         </div>
-      ) : (
-        <div className="mt-6">
-          <div className="mb-3 text-center text-[12px] font-bold tracking-wider text-slate uppercase">{g.kind === 'note' ? 'Personal note' : 'Comforting message'}</div>
-          <Letter message={g.text || ''} from={first(g.fromName)} />
-        </div>
-      )}
+        <Letter
+          message={g.text || `${g.flower ?? 'Flowers'} for you`}
+          from={first(g.fromName)}
+          flowerSlot={
+            g.kind === 'flower' ? (
+              <div className="flower-reveal">
+                <Flower size={64} variant={g.flower} />
+              </div>
+            ) : undefined
+          }
+        />
+      </div>
       {req && <p className="mt-3 text-[13px] text-slate">In reply to: “{req.text}”</p>}
       {g.kind === 'flower' && (
         <div className="mt-5 grid grid-cols-2 gap-2">
@@ -828,14 +829,17 @@ export function FriendView() {
           header={<Header title="Preview flowers" onBack={() => setPhase('select')} backLabel="Back" right={<HeaderAction onClick={() => setPhase('inbox')}>Cancel</HeaderAction>} />}
           footer={<Btn onClick={sendFlower}>Send Flowers</Btn>}
         >
-          <div className="flex flex-col items-center rounded-card bg-rose-50 p-6 text-center">
-            <div className="flower-reveal">
-              <Flower size={140} variant={flower} />
-            </div>
-            <h2 className="mt-2 text-[20px]">{flower}</h2>
-            <div className="mt-1 text-[14px] text-slate">{selected.meaning}</div>
-            {flowerLine.trim() && <p className="t-message mt-4 text-[15px]">“{flowerLine.trim()}”</p>}
-            <p className="mt-3 text-[12px] font-bold tracking-wider text-slate uppercase">From {friend.name.split(' ')[0]}</p>
+          <div className="pt-2">
+            <div className="mb-3 text-center text-[12px] font-bold tracking-wider text-slate uppercase">{flower}</div>
+            <Letter
+              message={flowerLine.trim() || selected.meaning}
+              from={friend.name.split(' ')[0]}
+              flowerSlot={
+                <div className="flower-reveal">
+                  <Flower size={64} variant={flower} />
+                </div>
+              }
+            />
           </div>
           <div className="mt-5 text-[13px] font-semibold tracking-wide text-slate uppercase">Recipient</div>
           <div className="mt-2 flex items-center gap-3 rounded-card border-[0.75px] border-line p-3">
