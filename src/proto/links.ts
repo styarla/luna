@@ -18,15 +18,3 @@ export function parseDeepLink(hash: string): DeepLink | null {
   const via = new URLSearchParams(query).get('via')
   return { kind: 'buddy', method: via?.toLowerCase() === 'qr' ? 'QR' : 'NFC' }
 }
-
-/** Absolute link to write to the NFC tag (or encode in the QR label) for the site you're viewing. */
-export function buddyLink(method: PouchMethod = 'NFC'): string {
-  const base = new URL(import.meta.env.BASE_URL, window.location.origin).href
-  return base + (method === 'QR' ? `${BUDDY_HASH}?via=qr` : BUDDY_HASH)
-}
-
-/** True on localhost / private-network addresses, where a link can't work from another phone. */
-export function isLocalAddress(): boolean {
-  const h = window.location.hostname
-  return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(h) || h.endsWith('.local')
-}
