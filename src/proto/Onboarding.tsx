@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useStore } from './store'
-import { AvatarPicker, BuddyForm, ConsentForm, PairingPanel, PrefsForm, ProfileForm } from './forms'
+import { AvatarPicker, BuddyForm, ConsentForm, PrefsForm, ProfileForm } from './forms'
 import { Btn, BuddyAvatar, ChatBubble, Check, Header, HeaderAction, Icon, LunaLogo, Pouch, Screen, Steps, Title } from './ui'
 
-const STEPS = ['welcome', 'how', 'profile', 'prefs', 'avatar', 'buddy', 'pair', 'privacy', 'done'] as const
+const STEPS = ['welcome', 'how', 'profile', 'prefs', 'avatar', 'buddy', 'privacy', 'done'] as const
 
 export default function Onboarding() {
-  const { d, set, go, onboardingDest, selectedProfileAvatarId, setSelectedProfileAvatarId } = useStore()
+  const { d, set, go, toast, log, onboardingDest, onboardingVia, selectedProfileAvatarId, setSelectedProfileAvatarId } = useStore()
   const [i, setI] = useState(0)
   const [profile, setProfile] = useState(d.profile)
   const [prefs, setPrefs] = useState(d.prefs)
@@ -22,7 +22,26 @@ export default function Onboarding() {
 
   const finish = () => {
     setSelectedProfileAvatarId(avatarId)
-    set((cur) => ({ ...cur, onboarded: true, signedIn: true, email: cur.email || 'you@example.com', profile, prefs, buddyName: buddyName.trim() || 'Buddy', consent: { ...consent, accepted: true } }))
+    // Someone who came in by tapping or scanning their pouch has just used it, so it counts as linked
+    // and they go straight to their buddy chat instead of being asked to link it again.
+    const via = onboardingDest === 'tap' ? onboardingVia : null
+    set((cur) => ({
+      ...cur,
+      onboarded: true,
+      signedIn: true,
+      email: cur.email || 'you@example.com',
+      profile,
+      prefs,
+      buddyName: buddyName.trim() || 'Buddy',
+      consent: { ...consent, accepted: true },
+      ...(via ? { paired: via, pairedOn: 'Today', lastOpen: { method: via, when: 'Just now' } } : {}),
+    }))
+    if (via) {
+      log(`keychain:open:${via}`)
+      toast('Pouch linked')
+      go('keychain')
+      return
+    }
     go(onboardingDest)
   }
 
@@ -179,39 +198,6 @@ export default function Onboarding() {
         </div>
         <div className="mt-5">
           <ChatBubble from="buddy">Hi, I’m {buddyName.trim() || 'your buddy'}. Tap your pouch any time and I’ll be here.</ChatBubble>
-        </div>
-      </Screen>
-    )
-
-  if (step === 'pair')
-    return (
-      <Screen
-        header={header}
-        footer={
-          !d.paired && (
-            <Btn variant="ghost" onClick={next}>
-              I’ll link it later
-            </Btn>
-          )
-        }
-      >
-        {progress}
-        <Title as="h1" sub="Tapping or scanning your pouch opens a private chat with your buddy, where check-ins and reflections happen.">Link your care pouch</Title>
-        <div className="mt-6">
-          {d.paired ? (
-            <div className="space-y-4">
-              <div className="rounded-card bg-teal-50 p-4 text-[14px] font-semibold text-teal-700">Pouch already linked via {d.paired}.</div>
-              <Btn onClick={next}>Continue</Btn>
-            </div>
-          ) : (
-            <PairingPanel
-              buddyName={buddyName.trim() || 'your buddy'}
-              onPaired={(m) => {
-                set((cur) => ({ ...cur, paired: m, pairedOn: 'Today' }))
-                next()
-              }}
-            />
-          )}
         </div>
       </Screen>
     )
