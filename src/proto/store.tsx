@@ -1,8 +1,13 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { parseDeepLink, type PouchMethod } from './links'
 import { AUTO_REPLIES, NEW_USER, PROFILE_AVATARS, RETURNING_USER, uid, type Data, type Gesture, type ProfileAvatarId } from './data'
 
 /** Usability-test tooling (entry selector + facilitator panel) only appears at ?facilitator */
 export const FACILITATOR_MODE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('facilitator')
+
+/** Set when the page was opened from the pouch's NFC / QR link (see links.ts). */
+const INITIAL_LINK = typeof window !== 'undefined' ? parseDeepLink(window.location.hash) : null
+const clearHash = () => window.history.replaceState(null, '', window.location.pathname + window.location.search)
 
 const AVATAR_STORAGE_KEY = 'luna:selectedProfileAvatarId'
 const readStoredAvatar = (): ProfileAvatarId => {
@@ -31,7 +36,9 @@ type Ctx = {
   surface: Surface
   go: (s: Surface) => void
   onboardingDest: 'app' | 'tap'
-  startOnboarding: (dest: 'app' | 'tap') => void
+  /** How the pouch was opened when onboarding started from a tap or scan (null otherwise). */
+  onboardingVia: PouchMethod | null
+  startOnboarding: (dest: 'app' | 'tap', via?: PouchMethod) => void
   afterSignIn: 'app' | 'keychain'
   requireSignIn: (dest: 'app' | 'keychain') => void
   tab: Tab
@@ -73,10 +80,11 @@ const C = createContext<Ctx | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState<Scenario>('returning')
-  const [d, setD] = useState<Data>(RETURNING_USER)
+  const [d, setD] = useState<Data>(INITIAL_LINK ? { ...RETURNING_USER, lastOpen: { method: INITIAL_LINK.method, when: 'Just now' } } : RETURNING_USER)
   const [selectedProfileAvatarId, setSelectedProfileAvatarIdState] = useState<ProfileAvatarId>(readStoredAvatar)
-  const [surface, setSurface] = useState<Surface>(FACILITATOR_MODE ? 'selector' : 'app')
+  const [surface, setSurface] = useState<Surface>(INITIAL_LINK ? 'keychain' : FACILITATOR_MODE ? 'selector' : 'app')
   const [onboardingDest, setDest] = useState<'app' | 'tap'>('app')
+  const [onboardingVia, setOnboardingVia] = useState<PouchMethod | null>(null)
   const [afterSignIn, setAfterSignIn] = useState<'app' | 'keychain'>('app')
   const [tab, setTabState] = useState<Tab>('home')
   const [stack, setStack] = useState<Route[]>([])
@@ -86,7 +94,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const dRef = useRef(d)
   dRef.current = d
   const [friendRequestId, setFriendRequestId] = useState<string | null>(null)
-  const [events, setEvents] = useState<string[]>([])
+  const [events, setEvents] = useState<string[]>(INITIAL_LINK ? [`keychain:open:${INITIAL_LINK.method}`] : [])
   const [tapCondition, setTapCondition] = useState<TapCondition>('success')
   const [autoReply, setAutoReply] = useState(true)
   const autoReplyRef = useRef(autoReply)
@@ -124,6 +132,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (s === 'app') setTabState('home')
   }, [])
 
+  // Pouch link: the first load is handled by the initial state above; this covers the link
+  // being opened while the prototype is already running in the tab.
+  useEffect(() => {
+    if (INITIAL_LINK) clearHash()
+    const onHash = () => {
+      const link = parseDeepLink(window.location.hash)
+      if (!link) return
+      clearHash()
+      const cur = dRef.current
+      if (!cur.onboarded) {
+        // A new user opening the pouch link: set up the app, and the pouch counts as linked.
+        setDest('tap')
+        setOnboardingVia(link.method)
+        return go('onboarding')
+      }
+      if (!cur.paired) return go('tap')
+      log(`keychain:open:${link.method}`)
+      setD((c) => ({ ...c, lastOpen: { method: link.method, when: 'Just now' } }))
+      if (!cur.signedIn) {
+        setAfterSignIn('keychain')
+        return go('signin')
+      }
+      go('keychain')
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [go, log])
+
   const value: Ctx = {
     d,
     set,
@@ -143,8 +179,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     surface,
     go,
     onboardingDest,
-    startOnboarding: (dest) => {
+    onboardingVia,
+    startOnboarding: (dest, via) => {
       setDest(dest)
+      setOnboardingVia(via ?? null)
       go('onboarding')
     },
     afterSignIn,
