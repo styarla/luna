@@ -6,7 +6,7 @@ import { Btn, Buddy, Card, Field, Dialog, Glyph, Header, Icon, LunaLogo, Note, P
 
 type P = { params?: Record<string, string> }
 type Method = 'NFC' | 'QR'
-type Phase = { k: 'idle' } | { k: 'reading'; m: Method } | { k: 'opening'; m: Method } | { k: 'nfcFail' } | { k: 'qrFail' } | { k: 'unpaired'; m: Method } | { k: 'pair'; m: Method } | { k: 'setup' }
+type Phase = { k: 'idle' } | { k: 'reading'; m: Method } | { k: 'opening'; m: Method } | { k: 'nfcFail' } | { k: 'qrFail' } | { k: 'unpaired'; m: Method } | { k: 'pair'; m: Method } | { k: 'setup'; m: Method }
 
 /* ---------------- 1. Keychain entry simulation (simulated hardware) ---------------- */
 export function TapScreen() {
@@ -39,7 +39,7 @@ export function TapScreen() {
     if (phase.k !== 'reading') return
     const m = phase.m
     const t = window.setTimeout(() => {
-      if (!d.onboarded) return setPhase({ k: 'setup' })
+      if (!d.onboarded) return setPhase({ k: 'setup', m })
       // Simulated failures happen once so that "Try again" succeeds.
       if (cond === 'nfcFail' && m === 'NFC') return setCond('success'), log('keychain:error:nfc'), setPhase({ k: 'nfcFail' })
       if (cond === 'qrFail' && m === 'QR') return setCond('success'), log('keychain:error:qr'), setPhase({ k: 'qrFail' })
@@ -133,7 +133,7 @@ export function TapScreen() {
           )}
           {phase.k === 'setup' && (
             <SheetBody title="Care pouch detected" desc="Let’s set up the app so your pouch can open your buddy chat.">
-              <Btn onClick={() => startOnboarding('tap')}>Set up</Btn>
+              <Btn onClick={() => startOnboarding('tap', phase.m)}>Set up</Btn>
               <Btn variant="ghost" onClick={() => setPhase({ k: 'idle' })}>
                 Not now
               </Btn>
