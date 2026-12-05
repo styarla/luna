@@ -20,7 +20,6 @@ import {
 import { LunaMark, NavBar, Toast } from './proto/ui'
 import { CircleScreen, CircleSettings, FriendView, GardenScreen, GestureScreen, InviteScreen, MemberScreen, RequestFlow } from './proto/circle'
 import { FacilitatorPanel, MobileFacilitatorBar } from './proto/facilitator'
-import { DemoPanel, MobileDemoBar } from './proto/demo'
 import { TEST_SCENARIOS } from './proto/scenarios'
 import { ComfortZone, ResourceScreen } from './proto/comfort'
 
@@ -145,18 +144,11 @@ function Device() {
   const { surface, toastMsg } = useStore()
   return (
     <div className="flex h-[100dvh] flex-col bg-neutral-200 sm:flex-row sm:items-center sm:justify-center sm:gap-8 sm:p-6">
-      {FACILITATOR_MODE ? (
+      {FACILITATOR_MODE && (
         <>
           <MobileFacilitatorBar />
           <div className="hidden h-[min(844px,calc(100dvh-3rem))] w-80 shrink-0 overflow-hidden rounded-3xl sm:block">
             <FacilitatorPanel />
-          </div>
-        </>
-      ) : (
-        <>
-          <MobileDemoBar />
-          <div className="hidden h-[min(844px,calc(100dvh-3rem))] w-80 shrink-0 overflow-hidden rounded-3xl sm:block">
-            <DemoPanel />
           </div>
         </>
       )}
