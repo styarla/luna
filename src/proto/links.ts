@@ -18,3 +18,8 @@ export function parseDeepLink(hash: string): DeepLink | null {
   const via = new URLSearchParams(query).get('via')
   return { kind: 'buddy', method: via?.toLowerCase() === 'qr' ? 'QR' : 'NFC' }
 }
+
+/** The hash that goes with the buddy chat: `#/buddy`, or `#/buddy?via=qr` when it was opened by the QR label. */
+export function buddyHash(method?: PouchMethod | null): string {
+  return method === 'QR' ? `${BUDDY_HASH}?via=qr` : BUDDY_HASH
+}
