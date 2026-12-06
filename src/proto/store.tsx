@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { parseDeepLink, type PouchMethod } from './links'
+import { buddyHash, parseDeepLink, type PouchMethod } from './links'
 import { AUTO_REPLIES, NEW_USER, PROFILE_AVATARS, RETURNING_USER, uid, type Data, type Gesture, type ProfileAvatarId } from './data'
 
 /** Usability-test tooling (entry selector + facilitator panel) only appears at ?facilitator */
@@ -135,7 +135,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Pouch link: the first load is handled by the initial state above; this covers the link
   // being opened while the prototype is already running in the tab.
   useEffect(() => {
-    if (INITIAL_LINK) clearHash()
     const onHash = () => {
       const link = parseDeepLink(window.location.hash)
       if (!link) return
@@ -159,6 +158,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [go, log])
+
+  // Keep the address bar in step with the screen. The buddy chat keeps its pouch link, so refreshing
+  // the page stays on the chat. Every other screen drops it, so a refresh doesn't jump back into the chat.
+  useEffect(() => {
+    const hash = window.location.hash
+    if (surface === 'keychain') {
+      const want = buddyHash(d.lastOpen?.method)
+      if (hash !== want) window.history.replaceState(null, '', window.location.pathname + window.location.search + want)
+    } else if (parseDeepLink(hash)) {
+      clearHash()
+    }
+  })
 
   const value: Ctx = {
     d,
