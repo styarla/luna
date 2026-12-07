@@ -54,6 +54,8 @@
   --color-teal-300: #1eb8c8;
   --color-teal-600: #0c6872; /* pressed teal, teal text on light */
   --color-teal-700: #05444a;
+  --color-sun: #f7b159; /* Sunrise yellow — warm accent action */
+  --color-sun-600: #e89a35; /* pressed sunrise */
   --color-mist: #f0f1f1; /* neutral 100 */
   --color-fog: #cacfd0; /* neutral 200 — dividers, incomplete progress */
   --color-stone: #a4a8a9;
