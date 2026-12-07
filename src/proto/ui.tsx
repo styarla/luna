@@ -22,6 +22,7 @@ const ICON_FILES = {
   arrow: 'b0a34.svg',
   chevron: 'e081c.svg',
   reminder: '0d4c6.svg',
+  plus: 'plus.svg',
 } as const
 export type IconName = keyof typeof ICON_FILES
 
@@ -72,7 +73,7 @@ export function FlowerSprig({ color = 'purple', size = 62, className = '', style
 type BtnProps = {
   children: ReactNode
   onClick?: () => void
-  variant?: 'primary' | 'secondary' | 'ghost'
+  variant?: 'primary' | 'secondary' | 'accent' | 'ghost'
   size?: 'lg' | 'sm'
   disabled?: boolean
   className?: string
@@ -80,8 +81,10 @@ type BtnProps = {
   label?: string
   /** Trailing icon from the design set (arrow in the reference frames; check for confirm actions). */
   icon?: 'arrow' | 'check' | null
+  /** Leading icon, shown before the label (e.g. plus for "add" actions). */
+  iconLeft?: 'plus' | null
 }
-export function Btn({ children, onClick, variant = 'primary', size = 'lg', disabled, className = '', icon, label }: BtnProps) {
+export function Btn({ children, onClick, variant = 'primary', size = 'lg', disabled, className = '', icon, iconLeft, label }: BtnProps) {
   const text = size === 'lg' ? 'text-[13px] min-h-12 px-5' : 'text-[12px] min-h-11 px-4'
   const width = size === 'lg' ? 'w-full' : 'w-auto'
   if (variant === 'ghost')
@@ -93,7 +96,9 @@ export function Btn({ children, onClick, variant = 'primary', size = 'lg', disab
   const v =
     variant === 'primary'
       ? 'bg-teal-600 text-athena active:bg-teal-700 disabled:bg-disabled disabled:text-line'
-      : 'border-[0.75px] border-line bg-athena text-graphite active:bg-champagne disabled:border-disabled disabled:bg-athena disabled:text-stone'
+      : variant === 'accent'
+        ? 'bg-sun text-ink active:bg-sun-600 disabled:bg-disabled disabled:text-line'
+        : 'border-[0.75px] border-line bg-athena text-graphite active:bg-champagne disabled:border-disabled disabled:bg-athena disabled:text-stone'
   return (
     <button
       type="button"
@@ -102,6 +107,7 @@ export function Btn({ children, onClick, variant = 'primary', size = 'lg', disab
       disabled={disabled}
       className={`flex ${width} items-center justify-center gap-1.5 rounded-pill font-bold tracking-wide uppercase transition select-none disabled:cursor-not-allowed ${text} ${v} ${className}`}
     >
+      {iconLeft && <Icon name={iconLeft} size={size === 'lg' ? 14 : 12} />}
       {children}
       {icon && <Icon name={icon} size={size === 'lg' ? 12 : 10} />}
     </button>
