@@ -209,7 +209,11 @@ export function KitScreen() {
     set((c) => ({ ...c, kit: c.kit.map((k) => (k.id === id ? { ...k, status } : k)) }))
   }
   return (
-    <Screen header={<Header title="My Kit" right={<HeaderAction onClick={() => push('kitEdit')}>Add</HeaderAction>} />} footer={<Btn onClick={() => push('kitEdit')}>Add an item</Btn>}>
+    <Screen header={<Header title="My Kit" right={<HeaderAction onClick={() => push('kitEdit')}>Add</HeaderAction>} />} footer={
+        <Btn variant="accent" iconLeft="plus" onClick={() => push('kitEdit')}>
+          Add an item
+        </Btn>
+      }>
       <Title sub="The essentials you usually carry in your Luna pouch.">Your care pouch checklist</Title>
 
       {/* Physical pouch vs. digital list */}
